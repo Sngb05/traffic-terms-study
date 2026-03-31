@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도로/교통 공학 용어 학습</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  min-height: 100vh;
+}
+
+.header {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: white;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.header p { font-size: 0.85rem; opacity: 0.85; }
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+.tab-btn {
+  padding: 10px 24px;
+  border: 2px solid #2563eb;
+  background: white;
+  color: #2563eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #2563eb;
+  color: white;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border: 1px solid #d1d5db;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+.filter-btn.active {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #2563eb;
+  font-weight: 600;
+}
+.filter-btn:hover { border-color: #2563eb; }
+
+.content { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.progress-container {
+  background: #e5e7eb;
+  border-radius: 10px;
+  height: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.progress-text {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+/* Matching */
+.matching-area { display: flex; gap: 20px; justify-content: center; }
+@media (max-width: 700px) { .matching-area { flex-direction: column; gap: 12px; } }
+@media (max-width: 480px) {
+  .tabs { flex-wrap: wrap; padding: 10px; gap: 6px; }
+  .tab-btn { flex: 1 1 30%; padding: 10px 12px; font-size: 0.85rem; }
+  .content { padding: 12px; }
+  .quiz-question, .writing-question, .quiz-setup, .results, .round-complete { padding: 16px; }
+  .quiz-question .q-text, .writing-question .q-text { padding: 12px; font-size: 0.95rem; }
+  .match-card { padding: 10px 12px; }
+  .header { padding: 14px; }
+  .header h1 { font-size: 1.25rem; }
+  .filters { padding: 8px 10px; }
+}
+.matching-col { flex: 1; display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+.matching-col h3 { text-align: center; font-size: 0.9rem; color: #6b7280; margin-bottom: 4px; }
+.match-card {
+  padding: 12px 16px;
+  background: white;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  user-select: none;
+}
+.match-card:hover { border-color: #93c5fd; background: #f8fafc; }
+.match-card.selected { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+.match-card.correct { border-color: #16a34a; background: #f0fdf4; color: #15803d; pointer-events: none; }
+.match-card.wrong { border-color: #dc2626; background: #fef2f2; animation: shake 0.4s; }
+.match-card.matched { opacity: 0.5; pointer-events: none; }
+.term-card { font-weight: 600; text-align: center; }
+.def-card { font-size: 0.82rem; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.match-score {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+.match-score span { font-weight: 600; color: #333; }
+
+/* Quiz shared */
+.quiz-setup {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.quiz-setup h2 { margin-bottom: 16px; font-size: 1.2rem; }
+.quiz-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.quiz-opt-btn {
+  padding: 10px 20px;
+  border: 2px solid #e5e7eb;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.quiz-opt-btn.active { border-color: #2563eb; background: #eff6ff; color: #2563eb; font-weight: 600; }
+.quiz-opt-btn:hover { border-color: #93c5fd; }
+
+.start-btn {
+  padding: 12px 40px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.start-btn:hover { background: #1d4ed8; }
+
+.quiz-question {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.quiz-question .q-label { font-size: 0.8rem; color: #6b7280; margin-bottom: 8px; }
+.quiz-question .q-text {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  font-weight: 500;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid #2563eb;
+}
+.quiz-choices { display: flex; flex-direction: column; gap: 10px; }
+.choice-btn {
+  padding: 14px 18px;
+  border: 2px solid #e5e7eb;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  transition: all 0.2s;
+}
+.choice-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+.choice-btn.correct-choice { border-color: #16a34a; background: #f0fdf4; color: #15803d; font-weight: 600; }
+.choice-btn.wrong-choice { border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
+.choice-btn.disabled { pointer-events: none; }
+
+.next-btn {
+  display: none;
+  margin: 16px auto 0;
+  padding: 10px 30px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.next-btn:hover { background: #1d4ed8; }
+
+/* Results */
+.results {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.results h2 { margin-bottom: 8px; }
+.score-display { font-size: 2.5rem; font-weight: 700; color: #2563eb; margin: 16px 0; }
+.score-display.perfect { color: #16a34a; }
+.score-display.low { color: #dc2626; }
+
+.wrong-review { margin-top: 20px; text-align: left; }
+.wrong-review h3 { margin-bottom: 12px; color: #dc2626; font-size: 1rem; }
+.wrong-item {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.wrong-item .wi-term { font-weight: 700; color: #b91c1c; }
+.wrong-item .wi-def { color: #555; margin-top: 4px; }
+
+.hint-review { margin-top: 20px; text-align: left; }
+.hint-review h3 { margin-bottom: 12px; color: #f59e0b; font-size: 1rem; }
+.hint-item {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.hint-item .hi-term { font-weight: 700; color: #92400e; }
+.hint-item .hi-def { color: #555; margin-top: 4px; }
+
+.btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+.round-complete {
+  text-align: center;
+  padding: 40px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.round-complete h2 { color: #16a34a; margin-bottom: 8px; }
+.round-complete p { color: #6b7280; margin-bottom: 20px; }
+
+/* Writing quiz */
+.writing-question {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.writing-question .q-label { font-size: 0.8rem; color: #6b7280; margin-bottom: 8px; }
+.writing-question .q-text {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  font-weight: 500;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid #f59e0b;
+}
+.answer-input-area { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.answer-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px 18px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.answer-input:focus { border-color: #f59e0b; }
+.answer-input.correct-input { border-color: #16a34a; background: #f0fdf4; }
+.answer-input.wrong-input { border-color: #dc2626; background: #fef2f2; }
+.submit-answer-btn {
+  padding: 14px 28px;
+  background: #f59e0b;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.submit-answer-btn:hover { background: #d97706; }
+.submit-answer-btn:disabled { background: #d1d5db; cursor: default; }
+.answer-feedback {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  display: none;
+}
+.answer-feedback.show { display: block; }
+.answer-feedback.correct-feedback { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+.answer-feedback.wrong-feedback { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+.answer-feedback .correct-answer { font-weight: 700; font-size: 1.1rem; margin-top: 4px; }
+.hint-btn {
+  padding: 8px 16px;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #6b7280;
+  transition: all 0.2s;
+}
+.hint-btn:hover { background: #e5e7eb; }
+.hint-text {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #92400e;
+  display: none;
+}
+.hint-text.show { display: block; }
+
+/* Similar terms box in wrong feedback */
+.similar-terms {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  color: #9a3412;
+  line-height: 1.6;
+}
+.similar-terms strong { color: #c2410c; }
+
+/* Score breakdown badges */
+.score-breakdown {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 12px 0 8px;
+  flex-wrap: wrap;
+}
+.score-badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.score-badge.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.score-badge.yellow { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.score-badge.red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>도로/교통 공학 용어 학습</h1>
+  <p>매칭 게임 & 퀴즈 & 단답형 쪽지시험으로 효과적으로 암기하세요</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-mode="matching" onclick="switchMode('matching')">매칭 게임</button>
+  <button class="tab-btn" data-mode="quiz" onclick="switchMode('quiz')">4지선다 퀴즈</button>
+  <button class="tab-btn" data-mode="writing" onclick="switchMode('writing')">단답형 쪽지시험</button>
+</div>
+
+<div class="filters" id="filters"></div>
+<div class="content" id="content"></div>
+
+<script>
+// ===== DATA =====
+const terms = [
+  // 경사
+  { term: "경사", definition: "지형의 높낮이를 일컫는 말(%)", category: "경사", abbr: null, aliases: [] },
+  { term: "경사 구간", definition: "평지가 아닌 구간", category: "경사", abbr: null, aliases: ["경사구간"] },
+  { term: "경사 길이", definition: "경사가 시작되는 지점에서 도로의 중심선을 따라 경사가 끝나는 지점까지의 거리", category: "경사", abbr: null, aliases: ["경사길이"] },
+  { term: "복합 경사", definition: "도로 구간마다 종단경사가 변하며, 그러한 지형이 차량의 운행에 미치는 영향이 계속 누적될 수 있는 지형일 때, 종단경사가 차량 운행에 미치는 영향을 종합적으로 고려하여 하나의 대표적인 종단경사로 바꾼 값", category: "경사", abbr: null, aliases: ["복합경사"] },
+  { term: "상향 경사", definition: "오르막 구간의 경사를 일컫는 말. 대향 교통은 하향 경사가 됨", category: "경사", abbr: null, aliases: ["상향경사"] },
+  { term: "특정 경사 구간", definition: "경사가 3% 이상이고, 경사 길이가 500m 이상인 단일 경사 구간", category: "경사", abbr: null, aliases: ["특정경사구간"] },
+  { term: "하향 경사", definition: "내리막 구간의 경사", category: "경사", abbr: null, aliases: ["하향경사"] },
+
+  // 도로
+  { term: "고속도로", definition: "차로 수가 편도 2차로 이상이고 중앙분리대가 설치된 도로로서 차량 진·출입이 완전 통제된 도로. 도로법에 의한 고속국도와 자동차 전용도로가 이에 해당됨", category: "도로", abbr: null, aliases: [] },
+  { term: "고속도로 기본 구간", definition: "고속도로에서 엇갈림 구간, 연결로 접속부 등에서 엇갈림이나 합류 및 분류 차량의 영향을 받지 않는 구간", category: "도로", abbr: null, aliases: ["고속도로기본구간", "기본구간"] },
+  { term: "부가차로", definition: "차량의 원활한 통행을 위하여 본선에 덧붙여 설치한 차로", category: "도로", abbr: "auxiliary lane", aliases: ["부가 차로"] },
+  { term: "양보차로", definition: "저속 주행 차량이 고속 주행 차량에게 통행권을 양보하기 위하여 잠시 대피해 있을 수 있는 차로", category: "도로", abbr: "turnout", aliases: ["양보 차로"] },
+  { term: "오르막 차로", definition: "경사 구간에서 저속 주행 차량이 주행 차로에서 벗어나 경사 구간을 통행할 수 있도록 설치한 차로", category: "도로", abbr: "climbing lane", aliases: ["오르막차로"] },
+  { term: "앞지르기 차로", definition: "고속 주행 차량이 저속 주행 차량을 앞지를 수 있도록 상당히 긴 구간에 한 차로를 추가로 설치한 곳에서, 고속 주행 차량이 주행하는 차로", category: "도로", abbr: "passing lane", aliases: ["앞지르기차로"] },
+
+  // 교통량
+  { term: "교통량", definition: "도로의 한 지점을 일정 시간에 통과한 차량의 수", category: "교통량", abbr: null, aliases: [] },
+  { term: "계획 교통량", definition: "도로 계획의 기본이 되는 교통량으로서, 목표년도의 연평균 일교통량(AADT)을 말함", category: "교통량", abbr: null, aliases: ["계획교통량"] },
+  { term: "설계시간 교통량", definition: "도로 설계의 기본이 되는 장래 교통량으로, 설계 대상 구간을 지날 것으로 예상되는 1시간 교통량으로 주어지는 연평균 일교통량(AADT)에 설계시간 계수(K)를 곱하여 산출", category: "교통량", abbr: "DHV", aliases: ["설계시간교통량", "설계 시간 교통량", "design hourly volume"] },
+  { term: "승용차 환산 교통량", definition: "혼합 교통량을 승용차만으로 구성되었다고 가정하여 환산한 교통량(pcph)", category: "교통량", abbr: "pcph", aliases: ["승용차환산교통량"] },
+  { term: "시간 교통량", definition: "실제 또는 예측한 한 시간 교통량(vph)", category: "교통량", abbr: "vph", aliases: ["시간교통량"] },
+  { term: "첨두시간 환산 교통량", definition: "1시간 관측 교통량 또는 중방향 설계시간 교통량(DDHV)을 첨두시간계수(PHF)로 나눈 교통량. 적용 여건에 따라 승용차 단위 또는 대 단위로 표현할 수 있음", category: "교통량", abbr: "Vp", aliases: ["첨두시간환산교통량"] },
+  { term: "최대 관찰 교통량", definition: "현장 조사를 통하여 조사한 교통량 중 가장 많은 교통량", category: "교통량", abbr: null, aliases: ["최대관찰교통량"] },
+  { term: "최대 서비스 교통량", definition: "기본조건과 주어진 서비스수준에서의 최대 1시간 환산 교통량(pcphpl)", category: "교통량", abbr: "MSF", aliases: ["최대서비스교통량"] },
+  { term: "1시간 교통량", definition: "1시간 동안 관측한 교통량(vph)", category: "교통량", abbr: null, aliases: [] },
+  { term: "1시간 환산 교통량", definition: "1시간 이하의 교통량을 1시간 단위로 환산한 교통량(vph). 교통류율(flow rate)이라고도 함", category: "교통량", abbr: null, aliases: ["1시간환산교통량", "교통류율"] },
+  { term: "연평균 일교통량", definition: "한 해 동안 도로의 한 지점 또는 일정 도로 구간을 지나는 양방향 교통량을 365일로 나눈 교통량", category: "교통량", abbr: "AADT", aliases: ["연평균일교통량", "average annual daily traffic"] },
+  { term: "중방향 설계시간 교통량", definition: "교통량의 방향별 분포 차이를 고려한 설계시간 교통량. 연평균 일 교통량에 설계시간 계수(K)와 중방향 계수(D)를 곱하여 산출", category: "교통량", abbr: "DDHV", aliases: ["중방향설계시간교통량", "directional design hourly volume"] },
+
+  // 용량/서비스
+  { term: "교통량 대 용량비", definition: "통과 교통량 대 용량의 비", category: "용량/서비스", abbr: "V/c", aliases: ["교통량대용량비", "v/c"] },
+  { term: "기본 조건", definition: "도로 조건과 교통 조건이 개선되더라도 더 이상 용량이 증가되지 않는 조건. 고속도로의 경우, 평지 구간, 차로폭 3.5m 이상, 측방여유폭 1.5m 이상인 도로에서 교통류가 승용차만으로 구성되어 있을 때를 나타냄", category: "용량/서비스", abbr: null, aliases: ["기본조건"] },
+  { term: "도로 용량", definition: "주어진 도로 조건에서 15분 동안 무리없이 최대로 통과할 수 있는 승용차 교통량을 1시간 단위로 환산한 값", category: "용량/서비스", abbr: null, aliases: ["도로용량"] },
+  { term: "밀도", definition: "특정 시각, 단위 구간에 들어 있는 차량의 대수. 특정 시각에 한 차로를 점유하고 있는 차량 수를 구간 길이로 나눈 값", category: "용량/서비스", abbr: null, aliases: [] },
+  { term: "보정계수", definition: "기본 조건의 서비스 교통량을 주어진 도로 조건과 교통 조건을 반영하는 서비스 교통량으로 바꾸기 위하여 곱하는 계수", category: "용량/서비스", abbr: null, aliases: ["보정 계수"] },
+  { term: "서비스수준", definition: "도로를 이용하는 차량의 운행 상태의 질을 나타내는 기준", category: "용량/서비스", abbr: null, aliases: ["서비스 수준"] },
+  { term: "서비스 교통량", definition: "해당 서비스수준이 유지될 수 있는 수준에서 해당 도로를 통과할 수 있는 첨두 시간 환산 교통량. 기본 조건의 최대 서비스 교통량에서 차로폭 및 측방여유폭과 중차량을 고려하여 산정", category: "용량/서비스", abbr: null, aliases: ["서비스교통량"] },
+  { term: "설계시간계수", definition: "연평균 일교통량(AADT)에 대한 설계시간 교통량(DHV) 비", category: "용량/서비스", abbr: "K", aliases: ["설계시간 계수", "설계 시간 계수"] },
+  { term: "용량", definition: "도로의 한 지점 또는 일정 구간을 일정 시간에 통과할 수 있는 최대 차량 수", category: "용량/서비스", abbr: null, aliases: [] },
+
+  // 속도
+  { term: "속도", definition: "단위 시간에 대한 거리 변화율(kph)", category: "속도", abbr: "kph", aliases: [] },
+  { term: "설계속도", definition: "차량의 주행에 영향을 미치는 도로의 기하구조를 일정하게 설계하기 위하여 결정하는 속도로서, 도로 설계 요소의 기능이 충분히 발휘될 수 있는 조건에서 보통의 운전 기술을 가진 운전자가 도로의 어느 구간에서도 쾌적성을 잃지 않고 안전하게 주행할 수 있는 속도", category: "속도", abbr: "design speed", aliases: ["설계 속도"] },
+  { term: "자유 속도", definition: "교통량이 거의 없는 상태에서, 다른 차량의 영향을 받지 않고, 차량이 자유스럽게 주행할 수 있는 속도", category: "속도", abbr: "free flow speed", aliases: ["자유속도", "자유류속도"] },
+  { term: "주행 속도", definition: "도로의 일정 구간을 차량이 주행할 때, 구간의 길이를 주행한 시간으로 나눈 값", category: "속도", abbr: "running speed", aliases: ["주행속도"] },
+  { term: "통행 속도", definition: "도로의 일정 구간을 주행할 때, 구간 길이를 통행 시간으로 나눈 값", category: "속도", abbr: "travel speed", aliases: ["통행속도"] },
+
+  // 시간
+  { term: "주행 시간", definition: "차량이 특정 도로 구간을 지나는 데 걸린 시간으로, 정체 시간과 휴식 시간 등은 제외됨", category: "시간", abbr: "running time", aliases: ["주행시간"] },
+  { term: "통행 시간", definition: "차량이 특정 도로 구간을 통과하는 데 걸린 시간. 정체 시간과 휴식 시간을 포함함", category: "시간", abbr: "travel time", aliases: ["통행시간"] },
+
+  // 기타
+  { term: "승용차 환산계수", definition: "중차량 한 대와 대체될 수 있는 승용차 대수", category: "기타", abbr: "PCE", aliases: ["승용차환산계수", "승용차 환산 계수"] },
+  { term: "중차량", definition: "승용차보다 주행 성능이 떨어지는 차량으로서, 트럭과 버스, 특수차량을 지칭함. 소형, 중형, 대형 차량으로 구성됨", category: "기타", abbr: null, aliases: [] },
+  { term: "중차량 혼입률", definition: "교통류 중에 중차량의 구성비를 말하며 %로 나타낸다", category: "기타", abbr: null, aliases: ["중차량혼입률", "중차량 구성비", "중차량구성비"] },
+  { term: "첨두시간계수", definition: "하루 중 가장 교통량이 많은 1시간 동안의 교통량을 그 시간대에서 가장 차량 통행이 많은 15분 동안의 1시간 환산 교통량으로 나눈 값", category: "기타", abbr: "PHF", aliases: ["첨두시간 계수", "첨두 시간 계수", "peak hour factor"] },
+  { term: "측방여유", definition: "길가에 우측 차로 선 또는 중앙분리대측 차로의 좌측 차로 선에서 장애물까지의 거리", category: "기타", abbr: null, aliases: ["측방 여유"] },
+  { term: "효과척도", definition: "차량 통행 상태의 질을 나타내는 기준(예: 운행 속도, 지체, 밀도, 교통량 대 용량 비 등)", category: "기타", abbr: "MOE", aliases: ["효과 척도", "measure of effectiveness"] },
+  { term: "총중량/엔진성능", definition: "트럭의 성능을 나타내는 단위로, 트럭의 총중량을 엔진성능으로 나누어 준 값(kg/kw)", category: "기타", abbr: null, aliases: ["총중량 엔진성능"] },
+  { term: "중방향", definition: "도로의 양방향 중에서 교통량이 많은 방향", category: "기타", abbr: null, aliases: [] },
+  { term: "중방향 계수", definition: "양방향 교통량에 대한 중방향 교통량의 비", category: "기타", abbr: "D", aliases: ["중방향계수"] },
+];
+
+const categories = [...new Set(terms.map(t => t.category))];
+
+// ===== STATE =====
+let currentMode = 'matching';
+let selectedCategories = new Set(['전체']);
+let matchState = {};
+let quizState = {};
+let writeState = {};
+
+// ===== UTILS =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getFilteredTerms() {
+  if (selectedCategories.has('전체')) return [...terms];
+  return terms.filter(t => selectedCategories.has(t.category));
+}
+
+function normalize(str) {
+  return str.replace(/\s+/g, '').replace(/[·\-_()（）]/g, '').toLowerCase().trim();
+}
+
+// Find similar terms in same category for review
+function findSimilarTerms(item) {
+  return terms.filter(t =>
+    t.category === item.category && t.term !== item.term
+  ).slice(0, 3);
+}
+
+// ===== FILTERS =====
+function renderFilters() {
+  const el = document.getElementById('filters');
+  const allActive = selectedCategories.has('전체');
+  let html = `<button class="filter-btn ${allActive ? 'active' : ''}" onclick="toggleFilter('전체')">전체</button>`;
+  categories.forEach(c => {
+    const count = terms.filter(t => t.category === c).length;
+    const active = selectedCategories.has(c) && !allActive;
+    html += `<button class="filter-btn ${active ? 'active' : ''}" onclick="toggleFilter('${c}')">${c} (${count})</button>`;
+  });
+  el.innerHTML = html;
+}
+
+function toggleFilter(cat) {
+  if (cat === '전체') {
+    selectedCategories = new Set(['전체']);
+  } else {
+    selectedCategories.delete('전체');
+    if (selectedCategories.has(cat)) {
+      selectedCategories.delete(cat);
+      if (selectedCategories.size === 0) selectedCategories.add('전체');
+    } else {
+      selectedCategories.add(cat);
+    }
+  }
+  renderFilters();
+  if (currentMode === 'matching') startMatching();
+  else if (currentMode === 'quiz') renderQuizSetup();
+  else renderWritingSetup();
+}
+
+// ===== MODE SWITCH =====
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  if (mode === 'matching') startMatching();
+  else if (mode === 'quiz') renderQuizSetup();
+  else renderWritingSetup();
+}
+
+// ============================================================
+//  MATCHING GAME - 전체 순회형
+// ============================================================
+function startMatching() {
+  const filtered = getFilteredTerms();
+  if (filtered.length < 2) {
+    document.getElementById('content').innerHTML = '<div class="round-complete"><h2>용어가 부족합니다</h2><p>카테고리를 더 선택해주세요.</p></div>';
+    return;
+  }
+
+  // Shuffle ALL filtered terms once, then chunk into rounds
+  const shuffled = shuffle(filtered);
+  const roundSize = Math.min(6, shuffled.length);
+  const rounds = [];
+  for (let i = 0; i < shuffled.length; i += roundSize) {
+    rounds.push(shuffled.slice(i, i + roundSize));
+  }
+  // If last round has only 1 item, merge with previous
+  if (rounds.length > 1 && rounds[rounds.length - 1].length < 2) {
+    const last = rounds.pop();
+    rounds[rounds.length - 1].push(...last);
+  }
+
+  matchState = {
+    rounds: rounds,
+    roundIdx: 0,
+    selectedTerm: null,
+    matched: new Set(),
+    correct: 0,
+    wrong: 0,
+    totalCorrect: 0,
+    totalWrong: 0,
+    totalTerms: shuffled.length,
+    completedTerms: 0,
+  };
+
+  renderMatchingRound();
+}
+
+function renderMatchingRound() {
+  const s = matchState;
+  const round = s.rounds[s.roundIdx];
+  const shuffledDefs = shuffle(round);
+  s.currentRound = round;
+  s.shuffledDefs = shuffledDefs;
+  s.selectedTerm = null;
+  s.matched = new Set();
+  s.correct = 0;
+  s.wrong = 0;
+
+  const el = document.getElementById('content');
+  const globalProgress = s.completedTerms / s.totalTerms;
+
+  let html = `
+    <div class="progress-text">전체 진행: ${s.completedTerms} / ${s.totalTerms} 용어 | 라운드 ${s.roundIdx + 1} / ${s.rounds.length}</div>
+    <div class="progress-container"><div class="progress-bar" id="global-progress" style="width:${globalProgress * 100}%"></div></div>
+    <div class="match-score" id="match-score">
+      맞음: <span style="color:#16a34a">${s.totalCorrect}</span> &nbsp;|&nbsp;
+      틀림: <span style="color:#dc2626">${s.totalWrong}</span> &nbsp;|&nbsp;
+      이번 라운드: <span>${round.length - s.matched.size}개 남음</span>
+    </div>
+    <div class="matching-area">
+      <div class="matching-col">
+        <h3>용어</h3>
+        ${round.map((t, i) => `
+          <div class="match-card term-card" id="term-${i}" onclick="selectTerm(${i})">
+            ${t.term}${t.abbr ? ` <span style="color:#6b7280;font-weight:400;font-size:0.8rem">(${t.abbr})</span>` : ''}
+          </div>
+        `).join('')}
+      </div>
+      <div class="matching-col">
+        <h3>정의</h3>
+        ${shuffledDefs.map((t, i) => `
+          <div class="match-card def-card" id="def-${i}" onclick="selectDef(${i})">
+            ${t.definition}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  el.innerHTML = html;
+}
+
+function selectTerm(idx) {
+  if (matchState.matched.has(idx)) return;
+  matchState.selectedTerm = idx;
+  const round = matchState.currentRound;
+  document.querySelectorAll('.term-card').forEach((c, i) => {
+    if (!matchState.matched.has(i)) c.classList.toggle('selected', i === idx);
+  });
+}
+
+function selectDef(defIdx) {
+  const s = matchState;
+  if (s.selectedTerm === null) return;
+
+  const selectedTermObj = s.currentRound[s.selectedTerm];
+  const clickedDefObj = s.shuffledDefs[defIdx];
+  const termCard = document.getElementById(`term-${s.selectedTerm}`);
+  const defCard = document.getElementById(`def-${defIdx}`);
+
+  if (selectedTermObj === clickedDefObj) {
+    s.correct++;
+    s.totalCorrect++;
+    s.matched.add(s.selectedTerm);
+    termCard.classList.remove('selected');
+    termCard.classList.add('correct');
+    defCard.classList.add('correct');
+    setTimeout(() => {
+      termCard.classList.remove('correct');
+      termCard.classList.add('matched');
+      defCard.classList.remove('correct');
+      defCard.classList.add('matched');
+      s.completedTerms++;
+      updateMatchScore();
+      if (s.matched.size === s.currentRound.length) {
+        setTimeout(() => renderRoundComplete(), 300);
+      }
+    }, 500);
+  } else {
+    s.wrong++;
+    s.totalWrong++;
+    termCard.classList.add('wrong');
+    defCard.classList.add('wrong');
+    updateMatchScore();
+    setTimeout(() => {
+      termCard.classList.remove('wrong', 'selected');
+      defCard.classList.remove('wrong');
+    }, 500);
+  }
+  s.selectedTerm = null;
+}
+
+function updateMatchScore() {
+  const s = matchState;
+  const scoreEl = document.getElementById('match-score');
+  const progressEl = document.getElementById('global-progress');
+  if (scoreEl) {
+    scoreEl.innerHTML = `
+      맞음: <span style="color:#16a34a">${s.totalCorrect}</span> &nbsp;|&nbsp;
+      틀림: <span style="color:#dc2626">${s.totalWrong}</span> &nbsp;|&nbsp;
+      이번 라운드: <span>${s.currentRound.length - s.matched.size}개 남음</span>
+    `;
+  }
+  if (progressEl) {
+    progressEl.style.width = `${(s.completedTerms / s.totalTerms) * 100}%`;
+  }
+  const progressText = document.querySelector('.progress-text');
+  if (progressText) {
+    progressText.textContent = `전체 진행: ${s.completedTerms} / ${s.totalTerms} 용어 | 라운드 ${s.roundIdx + 1} / ${s.rounds.length}`;
+  }
+}
+
+function renderRoundComplete() {
+  const s = matchState;
+  const isLast = s.roundIdx >= s.rounds.length - 1;
+  const el = document.getElementById('content');
+
+  if (isLast) {
+    // All rounds done!
+    const pct = s.totalTerms > 0 ? Math.round((s.totalCorrect / (s.totalCorrect + s.totalWrong)) * 100) : 0;
+    el.innerHTML = `
+      <div class="round-complete">
+        <h2>전체 1회독 완료!</h2>
+        <div class="score-display ${pct === 100 ? 'perfect' : pct < 50 ? 'low' : ''}" style="font-size:2rem">${pct}% 정확도</div>
+        <p>총 ${s.totalTerms}개 용어 | 맞음 ${s.totalCorrect} | 틀림 ${s.totalWrong}</p>
+        <div class="btn-group">
+          <button class="start-btn" onclick="startMatching()">다시 전체 순회</button>
+        </div>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="round-complete">
+        <h2>라운드 ${s.roundIdx + 1} 완료!</h2>
+        <p>이번 라운드: 맞음 ${s.correct} / 틀림 ${s.wrong}<br>전체 진행: ${s.completedTerms} / ${s.totalTerms} 용어</p>
+        <div class="btn-group">
+          <button class="start-btn" onclick="nextMatchRound()">다음 라운드 →</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function nextMatchRound() {
+  matchState.roundIdx++;
+  renderMatchingRound();
+}
+
+// ============================================================
+//  4지선다 QUIZ
+// ============================================================
+function renderQuizSetup() {
+  const filtered = getFilteredTerms();
+  const hasAbbr = filtered.filter(t => t.abbr).length >= 4;
+  const el = document.getElementById('content');
+
+  el.innerHTML = `
+    <div class="quiz-setup">
+      <h2>퀴즈 설정</h2>
+
+      <p style="margin-bottom:8px;color:#6b7280;font-size:0.85rem">출제 방식</p>
+      <div class="quiz-options" id="quiz-type-options">
+        <button class="quiz-opt-btn active" data-type="def2term" onclick="selectQuizType('def2term')">정의 → 용어</button>
+        <button class="quiz-opt-btn" data-type="term2def" onclick="selectQuizType('term2def')">용어 → 정의</button>
+        ${hasAbbr ? '<button class="quiz-opt-btn" data-type="abbr" onclick="selectQuizType(\'abbr\')">약어 → 한글명</button>' : ''}
+      </div>
+
+      <p style="margin-bottom:8px;color:#6b7280;font-size:0.85rem">문제 수</p>
+      <div class="quiz-options" id="quiz-count-options">
+        <button class="quiz-opt-btn active" data-count="10" onclick="selectQuizCount(10)">10문제</button>
+        <button class="quiz-opt-btn" data-count="20" onclick="selectQuizCount(20)">20문제</button>
+        <button class="quiz-opt-btn" data-count="0" onclick="selectQuizCount(0)">전체 (${filtered.length})</button>
+      </div>
+
+      <br>
+      <button class="start-btn" onclick="startQuiz()">시작하기</button>
+    </div>
+  `;
+
+  quizState.type = 'def2term';
+  quizState.count = Math.min(10, filtered.length);
+  quizState.maxCount = filtered.length;
+}
+
+function selectQuizType(type) {
+  quizState.type = type;
+  document.querySelectorAll('#quiz-type-options .quiz-opt-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === type);
+  });
+}
+
+function selectQuizCount(n) {
+  const filtered = getFilteredTerms();
+  quizState.count = n === 0 ? filtered.length : Math.min(n, filtered.length);
+  quizState.maxCount = filtered.length;
+  document.querySelectorAll('#quiz-count-options .quiz-opt-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.count) === n);
+  });
+}
+
+function startQuiz() {
+  let pool = getFilteredTerms();
+  if (quizState.type === 'abbr') pool = pool.filter(t => t.abbr);
+  if (pool.length < 4) {
+    alert('문제를 만들기에 용어가 부족합니다. 카테고리를 더 선택해주세요.');
+    return;
+  }
+  const count = Math.min(quizState.count, pool.length);
+  const questions = shuffle(pool).slice(0, count);
+
+  quizState.questions = questions;
+  quizState.pool = pool;
+  quizState.allTerms = getFilteredTerms();
+  quizState.current = 0;
+  quizState.score = 0;
+  quizState.wrongList = [];
+  quizState.answered = false;
+
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const s = quizState;
+  const q = s.questions[s.current];
+  const el = document.getElementById('content');
+  const total = s.questions.length;
+
+  let choices, questionText, qLabel;
+  if (s.type === 'def2term') {
+    const wrongPool = s.allTerms.filter(t => t.term !== q.term);
+    const wrongs = shuffle(wrongPool).slice(0, 3);
+    choices = shuffle([...wrongs.map(w => ({ text: w.term, correct: false })), { text: q.term, correct: true }]);
+    questionText = q.definition;
+    qLabel = `Q${s.current + 1}/${total} — 다음 정의에 해당하는 용어는?`;
+  } else if (s.type === 'term2def') {
+    const wrongPool = s.allTerms.filter(t => t.term !== q.term);
+    const wrongs = shuffle(wrongPool).slice(0, 3);
+    choices = shuffle([...wrongs.map(w => ({ text: w.definition, correct: false })), { text: q.definition, correct: true }]);
+    questionText = q.term + (q.abbr ? ` (${q.abbr})` : '');
+    qLabel = `Q${s.current + 1}/${total} — 다음 용어의 정의는?`;
+  } else {
+    const wrongPool = s.allTerms.filter(t => t.term !== q.term && t.abbr);
+    const wrongs = shuffle(wrongPool.length >= 3 ? wrongPool : s.allTerms.filter(t => t.term !== q.term)).slice(0, 3);
+    choices = shuffle([...wrongs.map(w => ({ text: w.term, correct: false })), { text: q.term, correct: true }]);
+    questionText = q.abbr;
+    qLabel = `Q${s.current + 1}/${total} — 다음 약어의 한글명은?`;
+  }
+
+  s.answered = false;
+  s.currentChoices = choices;
+
+  el.innerHTML = `
+    <div class="progress-text">${s.current + 1} / ${total}</div>
+    <div class="progress-container"><div class="progress-bar" style="width:${((s.current) / total) * 100}%"></div></div>
+    <div class="quiz-question">
+      <div class="q-label">${qLabel}</div>
+      <div class="q-text">${questionText}</div>
+      <div class="quiz-choices">
+        ${choices.map((c, i) => `
+          <button class="choice-btn" id="choice-${i}" onclick="answerQuiz(${i})">${c.text}</button>
+        `).join('')}
+      </div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">다음 문제 →</button>
+  `;
+}
+
+function answerQuiz(idx) {
+  const s = quizState;
+  if (s.answered) return;
+  s.answered = true;
+
+  const choices = s.currentChoices;
+  const chosen = choices[idx];
+
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.add('disabled'));
+  choices.forEach((c, i) => {
+    if (c.correct) document.getElementById(`choice-${i}`).classList.add('correct-choice');
+  });
+
+  if (chosen.correct) {
+    s.score++;
+  } else {
+    document.getElementById(`choice-${idx}`).classList.add('wrong-choice');
+    s.wrongList.push(s.questions[s.current]);
+  }
+
+  document.querySelector('.progress-bar').style.width = `${((s.current + 1) / s.questions.length) * 100}%`;
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  if (s.current === s.questions.length - 1) nextBtn.textContent = '결과 보기';
+}
+
+function nextQuestion() {
+  quizState.current++;
+  if (quizState.current >= quizState.questions.length) renderQuizResults();
+  else renderQuizQuestion();
+}
+
+function renderQuizResults() {
+  const s = quizState;
+  const el = document.getElementById('content');
+  const pct = Math.round((s.score / s.questions.length) * 100);
+
+  let wrongHtml = '';
+  if (s.wrongList.length > 0) {
+    wrongHtml = `
+      <div class="wrong-review">
+        <h3>틀린 문제 복습 (${s.wrongList.length}개)</h3>
+        ${s.wrongList.map(w => {
+          const similar = findSimilarTerms(w);
+          return `
+          <div class="wrong-item">
+            <div class="wi-term">${w.term}${w.abbr ? ` (${w.abbr})` : ''}</div>
+            <div class="wi-def">${w.definition}</div>
+            ${similar.length > 0 ? `<div class="similar-terms"><strong>같은 카테고리 비교:</strong> ${similar.map(s => s.term).join(', ')}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="results">
+      <h2>퀴즈 결과</h2>
+      <div class="score-display ${pct === 100 ? 'perfect' : pct < 50 ? 'low' : ''}">${s.score} / ${s.questions.length}</div>
+      <p style="color:#6b7280">${pct}% 정답</p>
+      ${wrongHtml}
+      <div class="btn-group">
+        ${s.wrongList.length > 0 ? `<button class="start-btn" onclick="retryQuizWrong()" style="background:#dc2626">틀린 문제 다시 풀기</button>` : ''}
+        <button class="start-btn" onclick="startQuiz()">다시 풀기</button>
+        <button class="start-btn" onclick="renderQuizSetup()" style="background:#6b7280">설정으로</button>
+      </div>
+    </div>
+  `;
+}
+
+function retryQuizWrong() {
+  const s = quizState;
+  s.questions = shuffle(s.wrongList);
+  s.current = 0;
+  s.score = 0;
+  s.wrongList = [];
+  s.answered = false;
+  renderQuizQuestion();
+}
+
+// ============================================================
+//  단답형 쪽지시험 - 허용답안 확장 + 힌트/오답 복습 강화
+// ============================================================
+function checkWritingAnswer(userAnswer, item) {
+  const normUser = normalize(userAnswer);
+  // Check main term
+  if (normUser === normalize(item.term)) return 'correct';
+  // Check abbreviation
+  if (item.abbr && normalize(item.abbr) === normUser) return 'correct';
+  // Check aliases
+  if (item.aliases && item.aliases.some(a => normalize(a) === normUser)) return 'correct';
+  return 'wrong';
+}
+
+function renderWritingSetup() {
+  const filtered = getFilteredTerms();
+  const el = document.getElementById('content');
+
+  el.innerHTML = `
+    <div class="quiz-setup">
+      <h2>단답형 쪽지시험</h2>
+      <p style="color:#6b7280;font-size:0.9rem;margin-bottom:16px">정의(해설)를 보고 용어를 직접 입력하세요</p>
+
+      <p style="margin-bottom:8px;color:#6b7280;font-size:0.85rem">문제 수</p>
+      <div class="quiz-options" id="write-count-options">
+        <button class="quiz-opt-btn active" data-count="10" onclick="selectWriteCount(10)">10문제</button>
+        <button class="quiz-opt-btn" data-count="20" onclick="selectWriteCount(20)">20문제</button>
+        <button class="quiz-opt-btn" data-count="0" onclick="selectWriteCount(0)">전체 (${filtered.length})</button>
+      </div>
+
+      <br>
+      <button class="start-btn" style="background:#f59e0b" onclick="startWriting()">시험 시작</button>
+    </div>
+  `;
+
+  writeState.count = Math.min(10, filtered.length);
+  writeState.maxCount = filtered.length;
+}
+
+function selectWriteCount(n) {
+  const filtered = getFilteredTerms();
+  writeState.count = n === 0 ? filtered.length : Math.min(n, filtered.length);
+  writeState.maxCount = filtered.length;
+  document.querySelectorAll('#write-count-options .quiz-opt-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.count) === n);
+  });
+}
+
+function startWriting() {
+  const pool = getFilteredTerms();
+  if (pool.length === 0) { alert('용어가 없습니다.'); return; }
+  const count = Math.min(writeState.count || 10, pool.length);
+  const questions = shuffle(pool).slice(0, count);
+
+  writeState = {
+    questions: questions,
+    current: 0,
+    score: 0,
+    wrongList: [],
+    hintCorrectList: [],  // 힌트 써서 맞춘 문제
+    answered: false,
+    hintUsed: false,
+    count: count,
+    maxCount: pool.length,
+  };
+
+  renderWritingQuestion();
+}
+
+function renderWritingQuestion() {
+  const s = writeState;
+  const q = s.questions[s.current];
+  const el = document.getElementById('content');
+  const total = s.questions.length;
+
+  s.answered = false;
+  s.hintUsed = false;
+
+  const hintFirstChar = q.term[0];
+  const hintLen = q.term.replace(/\s/g, '').length;
+
+  el.innerHTML = `
+    <div class="progress-text">${s.current + 1} / ${total}</div>
+    <div class="progress-container"><div class="progress-bar" style="width:${((s.current) / total) * 100}%"></div></div>
+    <div class="writing-question">
+      <div class="q-label">Q${s.current + 1}/${total} — 다음 정의에 해당하는 용어를 작성하세요</div>
+      <div class="q-text">${q.definition}</div>
+      ${q.abbr ? `<div style="margin-bottom:14px;font-size:0.85rem;color:#6b7280">영문 약어/표기: <strong style="color:#2563eb">${q.abbr}</strong></div>` : ''}
+      <div class="answer-input-area">
+        <input type="text" class="answer-input" id="write-input" placeholder="용어를 입력하세요..." autocomplete="off"
+               onkeydown="if(event.key==='Enter')submitWritingAnswer()">
+        <button class="submit-answer-btn" id="submit-write-btn" onclick="submitWritingAnswer()">제출</button>
+      </div>
+      <div style="margin-top:10px">
+        <button class="hint-btn" onclick="showWritingHint()">힌트 보기</button>
+        <button class="hint-btn" onclick="skipWritingQuestion()" style="margin-left:4px">모르겠어요 (건너뛰기)</button>
+      </div>
+      <div class="hint-text" id="hint-text">첫 글자: <strong>${hintFirstChar}</strong> / 글자 수: <strong>${hintLen}자</strong> (공백 제외)</div>
+      <div class="answer-feedback" id="write-feedback"></div>
+    </div>
+    <button class="next-btn" id="write-next-btn" onclick="nextWritingQuestion()">다음 문제 →</button>
+  `;
+
+  setTimeout(() => document.getElementById('write-input')?.focus(), 100);
+}
+
+function showWritingHint() {
+  document.getElementById('hint-text').classList.add('show');
+  writeState.hintUsed = true;
+}
+
+function submitWritingAnswer() {
+  const s = writeState;
+  if (s.answered) return;
+
+  const input = document.getElementById('write-input');
+  const userAnswer = input.value.trim();
+  if (!userAnswer) {
+    input.style.borderColor = '#dc2626';
+    setTimeout(() => input.style.borderColor = '#e5e7eb', 500);
+    return;
+  }
+
+  s.answered = true;
+  const q = s.questions[s.current];
+  const result = checkWritingAnswer(userAnswer, q);
+
+  const feedback = document.getElementById('write-feedback');
+  document.getElementById('submit-write-btn').disabled = true;
+  input.disabled = true;
+
+  if (result === 'correct') {
+    s.score++;
+    input.classList.add('correct-input');
+    if (s.hintUsed) {
+      // 힌트 써서 맞춤
+      s.hintCorrectList.push(q);
+      feedback.className = 'answer-feedback show correct-feedback';
+      feedback.innerHTML = `정답! <strong>${q.term}</strong> <span style="color:#d97706;font-size:0.85rem">(힌트 사용)</span>`;
+    } else {
+      feedback.className = 'answer-feedback show correct-feedback';
+      feedback.innerHTML = `정답입니다! <strong>${q.term}</strong>`;
+    }
+  } else {
+    input.classList.add('wrong-input');
+    feedback.className = 'answer-feedback show wrong-feedback';
+    const similar = findSimilarTerms(q);
+    feedback.innerHTML = `
+      오답입니다. 내가 쓴 답: <strong>${userAnswer}</strong><br>
+      <div class="correct-answer">정답: ${q.term}${q.abbr ? ` (${q.abbr})` : ''}</div>
+      ${similar.length > 0 ? `<div class="similar-terms"><strong>헷갈리기 쉬운 용어:</strong> ${similar.map(s => `${s.term} = ${s.definition.substring(0, 30)}...`).join('<br>')}</div>` : ''}
+    `;
+    s.wrongList.push({ ...q, userAnswer });
+  }
+
+  document.querySelector('.progress-bar').style.width = `${((s.current + 1) / s.questions.length) * 100}%`;
+
+  const nextBtn = document.getElementById('write-next-btn');
+  nextBtn.style.display = 'block';
+  if (s.current === s.questions.length - 1) nextBtn.textContent = '결과 보기';
+}
+
+function skipWritingQuestion() {
+  const s = writeState;
+  if (s.answered) return;
+  s.answered = true;
+
+  const q = s.questions[s.current];
+  const input = document.getElementById('write-input');
+  const feedback = document.getElementById('write-feedback');
+  document.getElementById('submit-write-btn').disabled = true;
+  input.disabled = true;
+  input.classList.add('wrong-input');
+
+  const similar = findSimilarTerms(q);
+  feedback.className = 'answer-feedback show wrong-feedback';
+  feedback.innerHTML = `
+    건너뛰기<br>
+    <div class="correct-answer">정답: ${q.term}${q.abbr ? ` (${q.abbr})` : ''}</div>
+    ${similar.length > 0 ? `<div class="similar-terms"><strong>헷갈리기 쉬운 용어:</strong> ${similar.map(s => `${s.term} = ${s.definition.substring(0, 30)}...`).join('<br>')}</div>` : ''}
+  `;
+  s.wrongList.push({ ...q, userAnswer: '(건너뜀)' });
+
+  document.querySelector('.progress-bar').style.width = `${((s.current + 1) / s.questions.length) * 100}%`;
+
+  const nextBtn = document.getElementById('write-next-btn');
+  nextBtn.style.display = 'block';
+  if (s.current === s.questions.length - 1) nextBtn.textContent = '결과 보기';
+}
+
+function nextWritingQuestion() {
+  writeState.current++;
+  if (writeState.current >= writeState.questions.length) renderWritingResults();
+  else renderWritingQuestion();
+}
+
+function renderWritingResults() {
+  const s = writeState;
+  const el = document.getElementById('content');
+  const total = s.questions.length;
+  const pureCorrect = s.score - s.hintCorrectList.length;
+  const pct = Math.round((s.score / total) * 100);
+
+  // 힌트 사용 정답 섹션
+  let hintHtml = '';
+  if (s.hintCorrectList.length > 0) {
+    hintHtml = `
+      <div class="hint-review">
+        <h3>힌트 사용해서 맞춘 문제 (${s.hintCorrectList.length}개) - 다시 확인하세요!</h3>
+        ${s.hintCorrectList.map(w => `
+          <div class="hint-item">
+            <div class="hi-term">${w.term}${w.abbr ? ` (${w.abbr})` : ''}</div>
+            <div class="hi-def">${w.definition}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // 오답 섹션
+  let wrongHtml = '';
+  if (s.wrongList.length > 0) {
+    wrongHtml = `
+      <div class="wrong-review">
+        <h3>틀린 문제 (${s.wrongList.length}개)</h3>
+        ${s.wrongList.map(w => {
+          const similar = findSimilarTerms(w);
+          return `
+          <div class="wrong-item">
+            <div class="wi-term">정답: ${w.term}${w.abbr ? ` (${w.abbr})` : ''}</div>
+            <div style="color:#dc2626;font-size:0.83rem;margin-top:2px">내가 쓴 답: ${w.userAnswer}</div>
+            <div class="wi-def">${w.definition}</div>
+            ${similar.length > 0 ? `<div class="similar-terms"><strong>같은 카테고리:</strong> ${similar.map(s => s.term).join(', ')}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <div class="results">
+      <h2>쪽지시험 결과</h2>
+      <div class="score-display ${pct === 100 ? 'perfect' : pct < 50 ? 'low' : ''}">${s.score} / ${total}</div>
+      <div class="score-breakdown">
+        <span class="score-badge green">완벽 정답: ${pureCorrect}개</span>
+        <span class="score-badge yellow">힌트 사용 정답: ${s.hintCorrectList.length}개</span>
+        <span class="score-badge red">오답/건너뜀: ${s.wrongList.length}개</span>
+      </div>
+      <p style="color:#6b7280">${pct}% 정답</p>
+      ${hintHtml}
+      ${wrongHtml}
+      <div class="btn-group">
+        ${(s.wrongList.length > 0 || s.hintCorrectList.length > 0) ? `<button class="start-btn" onclick="retryWeakWriting()" style="background:#dc2626">취약 문제 다시 풀기</button>` : ''}
+        <button class="start-btn" onclick="startWriting()" style="background:#f59e0b">다시 풀기</button>
+        <button class="start-btn" onclick="renderWritingSetup()" style="background:#6b7280">설정으로</button>
+      </div>
+    </div>
+  `;
+}
+
+function retryWeakWriting() {
+  const s = writeState;
+  // 오답 + 힌트 사용 정답 모두 다시 출제
+  const weakTerms = [
+    ...s.wrongList.map(w => { const { userAnswer, ...rest } = w; return rest; }),
+    ...s.hintCorrectList
+  ];
+  // Remove duplicates by term name
+  const seen = new Set();
+  const unique = weakTerms.filter(t => {
+    if (seen.has(t.term)) return false;
+    seen.add(t.term);
+    return true;
+  });
+
+  writeState = {
+    questions: shuffle(unique),
+    current: 0,
+    score: 0,
+    wrongList: [],
+    hintCorrectList: [],
+    answered: false,
+    hintUsed: false,
+    count: unique.length,
+    maxCount: unique.length,
+  };
+  renderWritingQuestion();
+}
+
+// ===== INIT =====
+renderFilters();
+startMatching();
+</script>
+</body>
+</html>
